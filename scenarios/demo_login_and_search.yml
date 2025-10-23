@@ -1,0 +1,44 @@
+metadata:
+  name: Demo Login and Search
+  site: https://demowebshop.tricentis.com
+  description: Login then search for an item and assert results page.
+
+vars:
+  email: ${env.DEMO_EMAIL}
+  password: ${env.DEMO_PASSWORD}
+  query: books
+
+output:
+  template: "Success! Logged in as ${vars.email} and searched '${vars.query}'."
+
+steps:
+  - action: navigate
+    url: https://demowebshop.tricentis.com/login
+
+  - action: type
+    selector: 'input#Email'
+    text: ${vars.email}
+
+  - action: type
+    selector: 'input#Password'
+    text: ${vars.password}
+
+  - action: click
+    selector: 'input.button-1.login-button'
+
+  - action: expect_visible
+    selector: 'a.account'
+
+  - action: navigate
+    url: https://demowebshop.tricentis.com/
+
+  - action: type
+    selector: 'input#small-searchterms'
+    text: ${vars.query}
+    clear_first: true
+
+  - action: click
+    selector: 'input.button-1.search-box-button'
+
+  - action: expect_visible
+    selector: 'div.search-page'

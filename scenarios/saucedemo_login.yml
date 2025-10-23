@@ -1,0 +1,92 @@
+metadata:
+  name: "SauceDemo Login + Checkout"
+  site: "https://www.saucedemo.com"
+  description: "Login, add a product to cart, and complete checkout."
+
+vars:
+  username: "standard_user"
+  password: "secret_sauce"
+  first_name: "Janet"
+  last_name: "Tester"
+  postal_code: "95014"
+  product: "Sauce Labs Backpack"
+
+output:
+  template: "Success! Checked out ${vars.product}."
+
+steps:
+  - action: navigate
+    url: "https://www.saucedemo.com/"
+
+  - action: type
+    selector: "[data-test=\"username\"]"
+    text: ${vars.username}
+
+  - action: type
+    selector: "[data-test=\"password\"]"
+    text: ${vars.password}
+
+  - action: click
+    selector: "[data-test=\"login-button\"]"
+
+  - action: expect_visible
+    selector: ".inventory_list"
+
+  # Add product to cart
+  - action: click
+    selector: "[data-test=\"add-to-cart-sauce-labs-backpack\"]"
+
+  - action: expect_visible
+    selector: "[data-test=\"remove-sauce-labs-backpack\"]"
+
+  # Cart
+  - action: click
+    selector: "a.shopping_cart_link"
+
+  - action: expect_visible
+    selector: ".cart_item"
+
+  - action: expect_text
+    selector: ".cart_item .inventory_item_name"
+    contains: ${vars.product}
+
+  # Checkout step one
+  - action: click
+    selector: "[data-test=\"checkout\"]"
+
+  - action: type
+    selector: "[data-test=\"firstName\"]"
+    text: ${vars.first_name}
+
+  - action: type
+    selector: "[data-test=\"lastName\"]"
+    text: ${vars.last_name}
+
+  - action: type
+    selector: "[data-test=\"postalCode\"]"
+    text: ${vars.postal_code}
+
+  - action: click
+    selector: "[data-test=\"continue\"]"
+
+  # Step two (overview)
+  - action: wait_for
+    url_contains: "checkout-step-two"
+
+  - action: expect_visible
+    selector: "[data-test=\"finish\"]"
+
+  - action: expect_text
+    selector: ".inventory_item_name"
+    contains: ${vars.product}
+
+  - action: click
+    selector: "[data-test=\"finish\"]"
+
+  # Complete
+  - action: expect_visible
+    selector: ".complete-header"
+
+  - action: expect_text
+    selector: ".complete-header"
+    contains: "Thank you for your order!"
